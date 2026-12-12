@@ -17,7 +17,10 @@ class BruteParsedIngredient(BaseModel):
 def parse_fraction(x):
     if len(x) == 1 and "fraction" in unicodedata.decomposition(x):
         frac_split = unicodedata.decomposition(x[-1:]).split()
-        return float((frac_split[1]).replace("003", "")) / float((frac_split[3]).replace("003", ""))
+        numerator = (frac_split[1]).replace("003", "")
+        # Each digit is its own code point. A denominator can have more than one.
+        denominator = (frac_split[3]).replace("003", "") + "".join(part.replace("003", "") for part in frac_split[4:])
+        return float(numerator) / float(denominator)
     else:
         frac_split = x.split("/")
         if len(frac_split) != 2:
